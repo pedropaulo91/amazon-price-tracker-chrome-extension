@@ -1,7 +1,7 @@
 // Controlador do popup: liga os botões às ações e mantém a tela em dia com o armazenamento.
 
 import { MessageType } from '../shared/constants.js';
-import { createProduct } from '../shared/product.js';
+import { createProduct, hasPriceDrop } from '../shared/product.js';
 import { getProducts, isChecking, onStorageChange, saveProduct } from '../shared/storage.js';
 import { findActiveProductTab, readProductFromTab } from './active-tab.js';
 import { createProductItem } from './product-item.js';
@@ -40,7 +40,7 @@ async function render() {
 
 /** Produtos com aviso de queda aparecem no topo; dentro de cada grupo, os cadastrados por último primeiro. */
 function byDropFirstThenNewest(a, b) {
-  const dropOrder = Boolean(b.priceDrop) - Boolean(a.priceDrop);
+  const dropOrder = hasPriceDrop(b) - hasPriceDrop(a);
   return dropOrder || b.addedAt - a.addedAt;
 }
 

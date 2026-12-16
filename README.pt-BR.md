@@ -8,7 +8,7 @@ Extensão para Chrome/Edge que monitora preços de produtos da Amazon.com.br e a
 
 - Monitore quantos produtos da Amazon.com.br quiser pelo popup da extensão.
 - Receba uma notificação do navegador quando o preço cair pelo menos R$ 1,00 desde a verificação anterior.
-- Veja os produtos com queda em destaque no topo da lista, com preço antigo, preço novo e percentual.
+- Veja em destaque, no topo da lista, os produtos que estão pelo menos R$ 1,00 abaixo do preço do cadastro, com preço do cadastro, preço atual e percentual. Ao dispensar o destaque, ele só volta se o preço cair mais.
 - Veja no ícone da extensão quantos produtos estão com queda de preço.
 - Escolha o intervalo de verificação de cada produto: 15, 30, 45 ou 60 minutos.
 - Compare o preço atual com o preço no cadastro e com o menor preço já visto.
@@ -34,9 +34,10 @@ flowchart LR
     B --> C[Busca a página do produto]
     C --> D[Extrai o preço do HTML]
     D --> E[Registra o resultado localmente]
-    E --> F{Caiu R$ 1,00 ou mais?}
-    F -- Sim --> G[Notifica e destaca]
-    F -- Não --> H[Aguarda a próxima verificação]
+    E --> F{Caiu R$ 1,00+ desde a última verificação?}
+    F -- Sim --> G[Notifica]
+    E --> I{R$ 1,00+ abaixo do cadastro?}
+    I -- Sim --> J[Destaca no popup]
 ```
 
 ### Decisões técnicas
