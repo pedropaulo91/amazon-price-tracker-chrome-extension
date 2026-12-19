@@ -67,6 +67,11 @@ export function hasPriceDrop(product) {
   return isSignificantlyBelow(product.lastPrice, product.initialPrice);
 }
 
+/** Desconto em relação ao preço do cadastro (ex.: 0.1 = 10%), ou 0 se o produto não estiver em queda. */
+export function discountSinceAdded(product) {
+  return hasPriceDrop(product) ? 1 - product.lastPrice / product.initialPrice : 0;
+}
+
 function recordPrice(product, price, now) {
   const previousPrice = product.lastPrice;
   product.lastPrice = price;

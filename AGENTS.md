@@ -60,7 +60,7 @@ src/
 3. **Verificação** (`background/price-checker.js`): a cada disparo, consulta apenas os produtos com intervalo vencido (`isDueForCheck`), com 3 s de espera entre requisições. O botão **Verificar agora** consulta todos.
 4. **Registro** (`shared/product.js`): `recordCheckResult` atualiza o produto e retorna `{ from, to }` quando houve queda desde a verificação anterior.
 5. **Notificação** (`background/notifier.js`): cria a notificação; o clique abre a página do produto.
-6. **Aviso no popup** (`popup/product-item.js`): enquanto `hasPriceDrop` for verdadeiro, o item aparece no topo da lista com fundo verde e um aviso de queda em relação ao cadastro. O destaque não é gravado: é calculado a partir de `initialPrice` e `lastPrice`, e não pode ser dispensado, para que seta verde, destaque e contador sempre coincidam.
+6. **Aviso no popup** (`popup/product-item.js`): enquanto `hasPriceDrop` for verdadeiro, o item aparece no topo da lista com fundo verde e um aviso de queda em relação ao cadastro. Os itens em queda são ordenados do maior para o menor desconto percentual (`discountSinceAdded`); os demais, do cadastro mais recente ao mais antigo. O destaque não é gravado: é calculado a partir de `initialPrice` e `lastPrice`, e não pode ser dispensado, para que seta verde, destaque e contador sempre coincidam.
 7. **Contador no ícone** (`background/badge.js`): mostra quantos produtos têm `hasPriceDrop`. Não há contador gravado: `refreshDropBadge` recalcula o número a partir dos produtos ao iniciar o navegador e a cada mudança no armazenamento.
 
 ### Formato de um produto armazenado

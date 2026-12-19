@@ -1,7 +1,7 @@
 // Controlador do popup: liga os botões às ações e mantém a tela em dia com o armazenamento.
 
 import { MessageType } from '../shared/constants.js';
-import { createProduct, hasPriceDrop } from '../shared/product.js';
+import { createProduct, discountSinceAdded } from '../shared/product.js';
 import { getProducts, isChecking, onStorageChange, saveProduct } from '../shared/storage.js';
 import { findActiveProductTab, readProductFromTab } from './active-tab.js';
 import { createProductItem } from './product-item.js';
@@ -31,17 +31,16 @@ let activeProductTab = null;
 
 async function render() {
   const [productsByAsin, checking] = await Promise.all([getProducts(), isChecking()]);
-  const products = Object.values(productsByAsin).sort(byDropFirstThenNewest);
+  const products = Object.values(productsByAsin).sort(byBiggestDiscountThenNewest);
 
   renderProductList(products);
   renderCheckNowButton(checking, products.length);
   renderTrackButton(productsByAsin);
 }
 
-/** Produtos com aviso de queda aparecem no topo; dentro de cada grupo, os cadastrados por último primeiro. */
-function byDropFirstThenNewest(a, b) {
-  const dropOrder = hasPriceDrop(b) - hasPriceDrop(a);
-  return dropOrder || b.addedAt - a.addedAt;
+/** Produtos em queda no topo, do maior para o menor desconto percentual; os demais, do cadastro mais recente ao mais antigo. */
+function byBiggestDiscountThenNewest(a, b) {
+  return discountSinceAdded(b) - discountSinceAdded(a) || b.addedAt - a.addedAt;
 }
 
 function renderProductList(products) {
