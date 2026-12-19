@@ -47,7 +47,7 @@ export function isDueForCheck(product, now = Date.now()) {
 export function recordCheckResult(product, result, now = Date.now()) {
   product.status = result.status;
   product.lastChecked = now;
-  delete product.priceDrop; // gravado por versões anteriores; o destaque agora é calculado
+  removeLegacyFields(product);
 
   if (result.status !== ProductStatus.OK) return null;
   return recordPrice(product, result.price, now);
@@ -61,21 +61,10 @@ export function changeSinceAdded(product) {
   return product.lastPrice / product.initialPrice - 1;
 }
 
-/**
- * O produto está em destaque com aviso de queda? Sim enquanto o preço estiver ao menos R$ 1,00
- * abaixo do cadastro, a menos que o usuário tenha dispensado o aviso e o preço não tenha
- * caído mais R$ 1,00 desde então.
- */
+/** O preço atual está pelo menos R$ 1,00 abaixo do preço do cadastro? */
 export function hasPriceDrop(product) {
-  if (!isBelowInitialPrice(product)) return false;
-
-  const dismissedAt = product.dismissedAtPrice;
-  return dismissedAt == null || isSignificantlyBelow(product.lastPrice, dismissedAt);
-}
-
-/** Dispensa o aviso de queda: ele só volta se o preço cair mais R$ 1,00 abaixo do atual. */
-export function dismissPriceDrop(product) {
-  product.dismissedAtPrice = product.lastPrice;
+  if (product.lastPrice == null || product.initialPrice == null) return false;
+  return isSignificantlyBelow(product.lastPrice, product.initialPrice);
 }
 
 function recordPrice(product, price, now) {
@@ -88,16 +77,14 @@ function recordPrice(product, price, now) {
     appendToHistory(product, price, now);
   }
 
-  // De volta ao preço do cadastro, uma próxima queda é nova e não deve ficar escondida pelo aviso dispensado.
-  if (!isBelowInitialPrice(product)) delete product.dismissedAtPrice;
-
   const dropped = !isFirstPrice && isSignificantlyBelow(price, previousPrice);
   return dropped ? { from: previousPrice, to: price } : null;
 }
 
-function isBelowInitialPrice(product) {
-  if (product.lastPrice == null || product.initialPrice == null) return false;
-  return isSignificantlyBelow(product.lastPrice, product.initialPrice);
+/** Campos gravados por versões anteriores, quando o destaque não era calculado só a partir dos preços. */
+function removeLegacyFields(product) {
+  delete product.priceDrop;
+  delete product.dismissedAtPrice;
 }
 
 function isSignificantlyBelow(price, reference) {
