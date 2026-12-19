@@ -3,7 +3,7 @@
 import { CHECK_INTERVALS_MINUTES, ProductStatus } from '../shared/constants.js';
 import { productUrl } from '../shared/amazon.js';
 import { formatBRL, formatInterval, formatPercent, timeAgo } from '../shared/format.js';
-import { changeSinceAdded, checkIntervalOf, dismissPriceDrop, hasPriceDrop } from '../shared/product.js';
+import { changeSinceAdded, checkIntervalOf, hasPriceDrop } from '../shared/product.js';
 import { removeProduct, updateProduct } from '../shared/storage.js';
 
 const FALLBACK_IMAGE = chrome.runtime.getURL('icons/icon48.png');
@@ -28,21 +28,16 @@ export function createProductItem(product) {
   return element('li', { className }, [createThumbnail(product), details, createRemoveButton(product)]);
 }
 
-/** Aviso em destaque exibido enquanto o preço estiver abaixo do cadastro e o aviso não tiver sido dispensado. */
+/** Aviso em destaque exibido enquanto o preço estiver abaixo do cadastro. */
 function createDropAlert(product) {
   if (!hasPriceDrop(product)) return null;
 
   const { initialPrice, lastPrice } = product;
   const percentOff = formatPercent(1 - lastPrice / initialPrice);
-  const message = element('div', {}, [
+  return element('div', { className: 'drop-alert' }, [
     element('strong', { textContent: `Preço caiu ${percentOff}!` }),
     element('div', { textContent: `De ${formatBRL(initialPrice)} por ${formatBRL(lastPrice)}` }),
   ]);
-
-  const dismissButton = element('button', { className: 'dismiss', textContent: '×', title: 'Dispensar aviso' });
-  dismissButton.addEventListener('click', () => updateProduct(product.asin, dismissPriceDrop));
-
-  return element('div', { className: 'drop-alert' }, [message, dismissButton]);
 }
 
 function createThumbnail(product) {

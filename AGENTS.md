@@ -7,7 +7,7 @@ Extensão de navegador (Chrome/Edge, Manifest V3) que monitora preços de produt
 - O usuário abre a página de um produto na Amazon.com.br e clica em **Monitorar este produto** no popup.
 - Em segundo plano, a extensão busca periodicamente a página de cada produto e lê o preço do HTML.
 - Se o preço cair pelo menos R$ 1,00 em relação à verificação anterior, dispara uma notificação do navegador.
-- Enquanto o preço estiver pelo menos R$ 1,00 abaixo do preço do cadastro, o produto aparece em destaque no topo do popup (fundo verde e aviso de queda). O usuário pode dispensar o aviso.
+- Enquanto o preço estiver pelo menos R$ 1,00 abaixo do preço do cadastro, o produto aparece em destaque no topo do popup (fundo verde e aviso de queda).
 - O ícone da extensão mostra um contador com a quantidade de produtos que estão com aviso de queda.
 - Cada produto tem seu próprio intervalo de verificação: 15, 30, 45 ou 60 minutos (padrão: 60).
 
@@ -60,7 +60,7 @@ src/
 3. **Verificação** (`background/price-checker.js`): a cada disparo, consulta apenas os produtos com intervalo vencido (`isDueForCheck`), com 3 s de espera entre requisições. O botão **Verificar agora** consulta todos.
 4. **Registro** (`shared/product.js`): `recordCheckResult` atualiza o produto e retorna `{ from, to }` quando houve queda desde a verificação anterior.
 5. **Notificação** (`background/notifier.js`): cria a notificação; o clique abre a página do produto.
-6. **Aviso no popup** (`popup/product-item.js`): enquanto `hasPriceDrop` for verdadeiro, o item aparece no topo da lista com fundo verde e um aviso de queda em relação ao cadastro. O destaque não é gravado: é calculado a partir de `initialPrice`, `lastPrice` e `dismissedAtPrice`. Ao dispensar o aviso, `dismissPriceDrop` grava o preço do momento, e o aviso só volta se o preço cair mais R$ 1,00 abaixo dele; quando o preço deixa de estar abaixo do cadastro, `recordCheckResult` esquece o aviso dispensado.
+6. **Aviso no popup** (`popup/product-item.js`): enquanto `hasPriceDrop` for verdadeiro, o item aparece no topo da lista com fundo verde e um aviso de queda em relação ao cadastro. O destaque não é gravado: é calculado a partir de `initialPrice` e `lastPrice`, e não pode ser dispensado, para que seta verde, destaque e contador sempre coincidam.
 7. **Contador no ícone** (`background/badge.js`): mostra quantos produtos têm `hasPriceDrop`. Não há contador gravado: `refreshDropBadge` recalcula o número a partir dos produtos ao iniciar o navegador e a cada mudança no armazenamento.
 
 ### Formato de um produto armazenado
@@ -75,11 +75,10 @@ src/
   interval,       // minutos: 15 | 30 | 45 | 60
   status,         // ProductStatus: ok | unavailable | blocked | error
   history,        // [{ t, price }], no máximo 100 entradas
-  dismissedAtPrice, // opcional: preço quando o usuário dispensou o aviso de queda
 }
 ```
 
-Os produtos ficam na chave `products`, indexados por ASIN. Mudanças nesse formato precisam continuar lendo os dados já gravados pelos usuários. Versões anteriores gravavam `priceDrop`; o campo é ignorado e removido na verificação seguinte.
+Os produtos ficam na chave `products`, indexados por ASIN. Mudanças nesse formato precisam continuar lendo os dados já gravados pelos usuários. Versões anteriores gravavam `priceDrop` e `dismissedAtPrice`; esses campos são ignorados e removidos na verificação seguinte.
 
 ## Convenções
 

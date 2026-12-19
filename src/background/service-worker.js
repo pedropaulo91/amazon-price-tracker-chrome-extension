@@ -19,7 +19,7 @@ chrome.runtime.onInstalled.addListener(scheduleChecks);
 chrome.runtime.onStartup.addListener(scheduleChecks);
 
 // O contador do ícone não sobrevive ao reinício do navegador, então é refeito ao iniciar
-// e a cada mudança nos produtos (queda detectada, aviso dispensado, produto removido).
+// e a cada mudança nos produtos (preço atualizado, produto cadastrado ou removido).
 chrome.runtime.onInstalled.addListener(refreshDropBadge);
 chrome.runtime.onStartup.addListener(refreshDropBadge);
 onStorageChange(refreshDropBadge);
