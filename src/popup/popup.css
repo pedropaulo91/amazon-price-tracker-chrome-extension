@@ -1,24 +1,41 @@
+/* Visual inspirado no Material Design, sem bibliotecas externas. */
+
 :root {
-  --bg: #ffffff;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
   --fg: #16191f;
   --muted: #5f6b7a;
-  --border: #e3e6ea;
-  --accent: #e47911;
-  --down: #1a8f3c;
-  --up: #c0392b;
-  --drop: #1a8f3c; /* fundo do aviso de queda: igual nos dois temas para manter o contraste com texto branco */
-  --drop-tint: rgba(26, 143, 60, 0.14);
+  --border: #d5dae1;
+  --app-bar: #232f3e; /* igual nos dois temas: o texto da barra é sempre branco */
+  --accent: #ff9f1c;
+  --on-accent: #16191f;
+  --down: #136c2e;
+  --down-tint: #dff3e4;
+  --up: #b3261e;
+  --up-tint: #fbe4e2;
+  --drop-surface: #f1faf3;
+  --drop-edge: #1a8f3c;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1);
+  --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.18), 0 4px 10px rgb(0 0 0 / 0.14);
+  --scrollbar-thumb: #7d8794;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1b1f24;
+    --bg: #14171b;
+    --surface: #20252b;
     --fg: #eceff3;
-    --muted: #9aa5b1;
-    --border: #333a43;
-    --down: #4cc270;
-    --up: #f0776a;
+    --muted: #a3aebb;
+    --border: #3b434d;
+    --down: #7fdc9b;
+    --down-tint: #1d4029;
+    --up: #f6a49b;
+    --up-tint: #4a2523;
+    --drop-surface: #1b2b21;
+    --drop-edge: #4cc270;
+    --shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+    --shadow-raised: 0 3px 10px rgb(0 0 0 / 0.65);
   }
 }
 
@@ -38,75 +55,189 @@ body {
     sans-serif;
 }
 
+/* Com as duas colunas visíveis, o popup fica mais largo (o Chrome limita a 800px). */
+body:not(:has(.column[hidden])) {
+  width: 780px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* Barra superior */
+
 header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
+  gap: 10px;
+  margin: -12px -12px 12px; /* ocupa toda a largura, por cima do padding do body */
+  padding: 8px 12px;
+  background: var(--app-bar);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+header img {
+  display: block;
+  width: 24px;
+  height: 24px;
 }
 
 h1 {
+  flex: 1;
   margin: 0;
   font-size: 15px;
+  font-weight: 600;
 }
 
+header :focus-visible {
+  outline-color: #fff;
+}
+
+/* Botões */
+
 button {
-  font: inherit;
-  cursor: pointer;
-  border-radius: 6px;
-  border: 1px solid var(--border);
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
   background: transparent;
-  color: var(--fg);
-  padding: 5px 10px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    scale 150ms ease-out;
+}
+
+button:active:not(:disabled) {
+  scale: 0.97;
 }
 
 button:disabled {
-  opacity: 0.6;
   cursor: default;
+}
+
+#check-now {
+  background: rgb(255 255 255 / 0.12);
+}
+
+#check-now:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.24);
+}
+
+#check-now:disabled {
+  opacity: 0.7;
 }
 
 button.primary {
   width: 100%;
-  padding: 8px;
-  border-color: var(--accent);
+  padding: 8px 14px;
   background: var(--accent);
-  color: #fff;
-  font-weight: 600;
+  color: var(--on-accent);
+  box-shadow: var(--shadow);
+}
+
+button.primary:hover:not(:disabled) {
+  box-shadow: var(--shadow-raised);
+}
+
+button.primary:disabled {
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: none;
 }
 
 #current-product {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .hint {
   color: var(--muted);
   font-size: 12px;
-  margin: 6px 0 0;
+  margin: 8px 0 0;
+}
+
+/* Colunas: cada uma, quando visível, ocupa uma fração igual; sozinha, usa toda a largura. */
+
+.columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  padding-inline: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--border);
+  font-size: 11px;
+  text-align: center;
+}
+
+#drop-count {
+  background: var(--down-tint);
+  color: var(--down);
 }
 
 ul {
+  display: grid;
+  align-content: start;
+  gap: 8px;
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 4px 4px 8px; /* espaço para a sombra dos cartões, que a rolagem cortaria */
   max-height: 400px;
   overflow-y: auto;
+  overscroll-behavior: contain; /* rolar uma coluna até o fim não rola o popup */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
+
+/* Cartão de produto */
 
 li {
   display: grid;
-  grid-template-columns: 48px 1fr auto;
-  gap: 10px;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 8px;
   align-items: start;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
+  padding: 12px 6px 12px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: box-shadow 150ms ease-out;
+}
+
+li:hover {
+  box-shadow: var(--shadow-raised);
+}
+
+li.has-drop {
+  background: var(--drop-surface);
+  border-left: 4px solid var(--drop-edge);
+  padding-left: 8px;
 }
 
 li img {
   width: 48px;
   height: 48px;
+  padding: 4px;
   object-fit: contain;
   background: #fff;
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 .title {
@@ -122,64 +253,46 @@ li img {
   text-decoration: underline;
 }
 
+/* O overflow do título cortaria um contorno externo. */
+.title:focus-visible {
+  outline-offset: -2px;
+}
+
 .price {
-  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 4px 0 2px;
+  font-size: 17px;
   font-weight: 700;
-  margin-top: 2px;
+}
+
+.old-price {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .change {
+  padding: 1px 8px;
+  border-radius: 999px;
   font-size: 12px;
-  font-weight: 600;
-  margin-left: 6px;
 }
 
 .change.down {
+  background: var(--down-tint);
   color: var(--down);
 }
 
 .change.up {
+  background: var(--up-tint);
   color: var(--up);
 }
 
 .meta {
   color: var(--muted);
   font-size: 11px;
-}
-
-li.has-drop {
-  background: var(--drop-tint);
-  border-left: 4px solid var(--drop);
-  border-radius: 6px;
-  padding: 10px 6px 10px 8px;
-}
-
-.drop-alert {
-  width: fit-content;
-  margin-bottom: 6px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: var(--drop);
-  color: #fff;
-  font-size: 12px;
-  animation: drop-pulse 1.6s ease-in-out 3;
-}
-
-.drop-alert strong {
-  font-size: 14px;
-}
-
-@keyframes drop-pulse {
-  50% {
-    box-shadow: 0 0 0 5px var(--drop-tint);
-    transform: scale(1.02);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .drop-alert {
-    animation: none;
-  }
 }
 
 .interval {
@@ -190,26 +303,40 @@ li.has-drop {
 .interval select {
   font: inherit;
   color: var(--fg);
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 1px 2px;
 }
 
 .remove {
-  border: none;
-  padding: 2px 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
 }
 
 .remove:hover {
+  background: var(--up-tint);
   color: var(--up);
 }
 
 footer {
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
-  margin-top: 4px;
+  text-align: right;
+}
+
+footer:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+
+  button:active:not(:disabled) {
+    scale: none;
+  }
 }

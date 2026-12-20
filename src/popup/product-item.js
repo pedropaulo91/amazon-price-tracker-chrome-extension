@@ -16,7 +16,6 @@ const STATUS_WARNING = {
 
 export function createProductItem(product) {
   const details = element('div', {}, [
-    createDropAlert(product),
     createTitleLink(product),
     createPriceLine(product),
     createPriceSummary(product),
@@ -26,18 +25,6 @@ export function createProductItem(product) {
 
   const className = hasPriceDrop(product) ? 'has-drop' : '';
   return element('li', { className }, [createThumbnail(product), details, createRemoveButton(product)]);
-}
-
-/** Aviso em destaque exibido enquanto o preço estiver abaixo do cadastro. */
-function createDropAlert(product) {
-  if (!hasPriceDrop(product)) return null;
-
-  const { initialPrice, lastPrice } = product;
-  const percentOff = formatPercent(1 - lastPrice / initialPrice);
-  return element('div', { className: 'drop-alert' }, [
-    element('strong', { textContent: `Preço caiu ${percentOff}!` }),
-    element('div', { textContent: `De ${formatBRL(initialPrice)} por ${formatBRL(lastPrice)}` }),
-  ]);
 }
 
 function createThumbnail(product) {
@@ -56,7 +43,17 @@ function createTitleLink(product) {
 
 function createPriceLine(product) {
   const currentPrice = product.lastPrice != null ? formatBRL(product.lastPrice) : '—';
-  return element('div', { className: 'price' }, [currentPrice, createChangeBadge(product)]);
+  return element('div', { className: 'price' }, [currentPrice, createOldPrice(product), createChangeBadge(product)]);
+}
+
+/** Preço do cadastro riscado, só em caso de queda: riscar um preço menor que o atual sugeriria um desconto. */
+function createOldPrice(product) {
+  if (!hasPriceDrop(product)) return null;
+  return element('s', {
+    className: 'old-price',
+    textContent: formatBRL(product.initialPrice),
+    title: 'Preço ao cadastrar',
+  });
 }
 
 function createChangeBadge(product) {
@@ -106,7 +103,12 @@ function createIntervalPicker(product) {
 }
 
 function createRemoveButton(product) {
-  const button = element('button', { className: 'remove', textContent: '×', title: 'Parar de monitorar' });
+  const button = element('button', {
+    className: 'remove',
+    textContent: '×',
+    title: 'Parar de monitorar',
+    ariaLabel: `Parar de monitorar ${product.title}`,
+  });
   button.addEventListener('click', () => removeProduct(product.asin));
   return button;
 }

@@ -2,11 +2,13 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <title>Monitor de Preços - Amazon BR</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <header>
+      <img src="../../icons/icon48.png" alt="" />
       <h1>Monitor de Preços - Amazon BR</h1>
       <button id="check-now" title="Verificar todos os preços agora">Verificar agora</button>
     </header>
@@ -16,7 +18,16 @@
       <p id="track-error" class="hint" hidden></p>
     </section>
 
-    <ul id="product-list"></ul>
+    <main class="columns">
+      <section id="drop-column" class="column" aria-labelledby="drop-heading" hidden>
+        <h2 id="drop-heading">Com desconto <span id="drop-count" class="count"></span></h2>
+        <ul id="drop-list"></ul>
+      </section>
+      <section id="other-column" class="column" aria-labelledby="other-heading" hidden>
+        <h2 id="other-heading">Sem desconto <span id="other-count" class="count"></span></h2>
+        <ul id="other-list"></ul>
+      </section>
+    </main>
     <p id="empty-message" class="hint" hidden>
       Nenhum produto monitorado. Abra a página de um produto na Amazon.com.br e clique neste ícone para adicioná-lo.
     </p>

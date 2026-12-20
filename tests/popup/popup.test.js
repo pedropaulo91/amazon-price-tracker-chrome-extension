@@ -7,7 +7,7 @@ import { ASIN, buildProduct, productPageHtml } from '../helpers/fixtures.js';
 const POPUP_HTML = readFileSync('src/popup/popup.html', 'utf8');
 
 const byId = (id) => document.getElementById(id);
-const listedTitles = () => [...document.querySelectorAll('#product-list .title')].map((link) => link.textContent);
+const titlesIn = (listId) => [...byId(listId).querySelectorAll('.title')].map((link) => link.textContent);
 
 /** Abre o popup do zero e espera a primeira renderização, que mostra o resumo ou a mensagem de lista vazia. */
 async function openPopup() {
@@ -26,25 +26,37 @@ describe('lista de produtos', () => {
   it('mostra a mensagem de lista vazia', async () => {
     await openPopup();
     expect(byId('empty-message').hidden).toBe(false);
+    expect(byId('drop-column').hidden).toBe(true);
+    expect(byId('other-column').hidden).toBe(true);
     expect(byId('check-now').disabled).toBe(true);
     expect(byId('current-product').hidden).toBe(true);
   });
 
-  it('ordena pelo maior desconto e, sem queda, pelo cadastro mais recente', async () => {
+  it('separa em colunas: com desconto, pelo maior; sem desconto, pelo cadastro mais recente', async () => {
     await saveProduct(buildProduct({ asin: 'A', title: 'antigo', addedAt: 1 }));
     await saveProduct(buildProduct({ asin: 'B', title: 'queda de 10%', addedAt: 2, lastPrice: 90 }));
     await saveProduct(buildProduct({ asin: 'C', title: 'recente, mais caro', addedAt: 4, lastPrice: 150 }));
     await saveProduct(buildProduct({ asin: 'D', title: 'queda de 30%', addedAt: 3, lastPrice: 70 }));
     await openPopup();
-    expect(listedTitles()).toEqual(['queda de 30%', 'queda de 10%', 'recente, mais caro', 'antigo']);
+    expect(titlesIn('drop-list')).toEqual(['queda de 30%', 'queda de 10%']);
+    expect(titlesIn('other-list')).toEqual(['recente, mais caro', 'antigo']);
+    expect(byId('drop-count').textContent).toBe('2');
+    expect(byId('other-count').textContent).toBe('2');
+    expect(byId('drop-column').hidden).toBe(false);
+    expect(byId('other-column').hidden).toBe(false);
     expect(byId('summary').textContent).toBe('4 produto(s) monitorado(s)');
     expect(byId('empty-message').hidden).toBe(true);
   });
 
-  it('acompanha as mudanças no armazenamento', async () => {
+  it('move o produto de coluna quando o preço cai e oculta a coluna vazia', async () => {
     await openPopup();
     await saveProduct(buildProduct());
-    await vi.waitFor(() => expect(listedTitles()).toEqual(['Fone']));
+    await vi.waitFor(() => expect(titlesIn('other-list')).toEqual(['Fone']));
+    expect(byId('drop-column').hidden).toBe(true);
+
+    await saveProduct(buildProduct({ lastPrice: 90 }));
+    await vi.waitFor(() => expect(titlesIn('drop-list')).toEqual(['Fone']));
+    expect(byId('other-column').hidden).toBe(true);
   });
 });
 

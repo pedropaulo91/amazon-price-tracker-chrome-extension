@@ -19,14 +19,14 @@ describe('createProductItem', () => {
   it('não destaca um produto sem variação', () => {
     const item = render();
     expect(item.classList.contains('has-drop')).toBe(false);
-    expect(item.querySelector('.drop-alert, .change')).toBeNull();
+    expect(item.querySelector('.old-price, .change')).toBeNull();
     expect(textOf(item, '.meta')).toBe('Cadastrado por R$ 100,00');
   });
 
   it('destaca a queda em relação ao cadastro', () => {
     const item = render({ lastPrice: 75, lowestPrice: 70 });
     expect(item.classList.contains('has-drop')).toBe(true);
-    expect(textOf(item, '.drop-alert')).toBe('Preço caiu 25%!De R$ 100,00 por R$ 75,00');
+    expect(textOf(item, '.old-price')).toBe('R$ 100,00');
     expect(textOf(item, '.change.down')).toBe('↓ 25%');
     expect(textOf(item, '.meta')).toBe('Cadastrado por R$ 100,00 · mínimo R$ 70,00');
   });
@@ -34,6 +34,7 @@ describe('createProductItem', () => {
   it('mostra o aumento sem destacar', () => {
     const item = render({ lastPrice: 110 });
     expect(textOf(item, '.change.up')).toBe('↑ 10%');
+    expect(item.querySelector('.old-price')).toBeNull();
     expect(item.classList.contains('has-drop')).toBe(false);
   });
 

@@ -1,7 +1,7 @@
 // Controlador do popup: liga os botões às ações e mantém a tela em dia com o armazenamento.
 
 import { MessageType } from '../shared/constants.js';
-import { createProduct, discountSinceAdded } from '../shared/product.js';
+import { createProduct, discountSinceAdded, hasPriceDrop } from '../shared/product.js';
 import { getProducts, isChecking, onStorageChange, saveProduct } from '../shared/storage.js';
 import { findActiveProductTab, readProductFromTab } from './active-tab.js';
 import { createProductItem } from './product-item.js';
@@ -21,7 +21,16 @@ const view = {
   currentProductSection: document.getElementById('current-product'),
   trackButton: document.getElementById('track'),
   trackError: document.getElementById('track-error'),
-  productList: document.getElementById('product-list'),
+  dropColumn: {
+    section: document.getElementById('drop-column'),
+    count: document.getElementById('drop-count'),
+    list: document.getElementById('drop-list'),
+  },
+  otherColumn: {
+    section: document.getElementById('other-column'),
+    count: document.getElementById('other-count'),
+    list: document.getElementById('other-list'),
+  },
   emptyMessage: document.getElementById('empty-message'),
   summary: document.getElementById('summary'),
 };
@@ -38,15 +47,26 @@ async function render() {
   renderTrackButton(productsByAsin);
 }
 
-/** Produtos em queda no topo, do maior para o menor desconto percentual; os demais, do cadastro mais recente ao mais antigo. */
+/** Produtos em queda primeiro, do maior para o menor desconto percentual; os demais, do cadastro mais recente ao mais antigo. */
 function byBiggestDiscountThenNewest(a, b) {
   return discountSinceAdded(b) - discountSinceAdded(a) || b.addedAt - a.addedAt;
 }
 
 function renderProductList(products) {
-  view.productList.replaceChildren(...products.map(createProductItem));
+  renderColumn(view.dropColumn, products.filter(hasPriceDrop));
+  renderColumn(
+    view.otherColumn,
+    products.filter((product) => !hasPriceDrop(product)),
+  );
   view.emptyMessage.hidden = products.length > 0;
   view.summary.textContent = products.length > 0 ? `${products.length} produto(s) monitorado(s)` : '';
+}
+
+/** Uma coluna sem produtos fica oculta, e a outra ocupa toda a largura. */
+function renderColumn({ section, count, list }, products) {
+  list.replaceChildren(...products.map(createProductItem));
+  count.textContent = products.length;
+  section.hidden = products.length === 0;
 }
 
 function renderCheckNowButton(checking, productCount) {
