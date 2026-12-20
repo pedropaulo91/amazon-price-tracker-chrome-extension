@@ -49,12 +49,25 @@ describe('createProductItem', () => {
     expect(item.querySelector('#injetado')).toBeNull();
   });
 
+  it('mostra a última verificação sem aviso quando o status é "ok"', () => {
+    const item = render({ lastChecked: Date.now() - 10 * 60_000 });
+    expect(textOf(item, '.last-check')).toBe('· última há 10 min');
+    expect(item.querySelector('.status-warning')).toBeNull();
+  });
+
   it.each([
-    ['unavailable', 'Sem preço no momento'],
-    ['blocked', 'A Amazon pediu verificação'],
-    ['error', 'Falha ao consultar a página'],
-  ])('avisa sobre o status "%s"', (status, warning) => {
-    expect(render({ status }).textContent).toContain(warning);
+    ['unavailable', 'sem preço', 'Sem preço no momento'],
+    ['blocked', 'captcha', 'A Amazon pediu verificação'],
+    ['error', 'falha', 'Falha ao consultar a página'],
+  ])('avisa sobre o status "%s" na linha da última verificação', (status, label, warning) => {
+    const warningElement = render({ status, lastChecked: Date.now() - 10 * 60_000 }).querySelector('.status-warning');
+    expect(warningElement.textContent).toBe(`· ⚠ ${label} há 10 min`);
+    expect(warningElement.title).toContain(warning);
+  });
+
+  it('mantém o texto completo do resumo de preços no title', () => {
+    const item = render({ lastPrice: 75, lowestPrice: 70 });
+    expect(item.querySelector('.meta').title).toBe(item.querySelector('.meta').textContent);
   });
 
   it('oferece os intervalos e grava o escolhido', async () => {

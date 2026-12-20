@@ -14,12 +14,18 @@ const STATUS_WARNING = {
   [ProductStatus.ERROR]: 'Falha ao consultar a página',
 };
 
+/** Versão curta do aviso, que cabe na linha da última verificação sem aumentar o cartão. */
+const STATUS_LABEL = {
+  [ProductStatus.UNAVAILABLE]: 'sem preço',
+  [ProductStatus.BLOCKED]: 'captcha',
+  [ProductStatus.ERROR]: 'falha',
+};
+
 export function createProductItem(product) {
   const details = element('div', {}, [
     createTitleLink(product),
     createPriceLine(product),
     createPriceSummary(product),
-    createStatusWarning(product),
     createIntervalPicker(product),
   ]);
 
@@ -73,12 +79,8 @@ function createPriceSummary(product) {
   if (product.lowestPrice < product.initialPrice) {
     parts.push(`mínimo ${formatBRL(product.lowestPrice)}`);
   }
-  return element('div', { className: 'meta', textContent: parts.join(' · ') });
-}
-
-function createStatusWarning(product) {
-  const warning = STATUS_WARNING[product.status];
-  return warning ? element('div', { className: 'meta', textContent: warning }) : null;
+  const text = parts.join(' · ');
+  return element('div', { className: 'meta single-line', textContent: text, title: text });
 }
 
 function createIntervalPicker(product) {
@@ -95,11 +97,21 @@ function createIntervalPicker(product) {
     });
   });
 
-  return element('label', { className: 'meta interval' }, [
-    'Verificar a cada ',
-    select,
-    ` · última ${timeAgo(product.lastChecked)}`,
-  ]);
+  return element('label', { className: 'meta interval' }, ['A cada', select, createLastCheck(product)]);
+}
+
+/** Momento da última verificação; se ela falhou, vira um aviso curto, com a explicação completa no title. */
+function createLastCheck(product) {
+  const elapsed = timeAgo(product.lastChecked);
+  const warning = STATUS_WARNING[product.status];
+  if (!warning) {
+    return element('span', { className: 'last-check', textContent: `· última ${elapsed}` });
+  }
+  return element('span', {
+    className: 'last-check status-warning',
+    textContent: `· ⚠ ${STATUS_LABEL[product.status]} ${elapsed}`,
+    title: warning,
+  });
 }
 
 function createRemoveButton(product) {
