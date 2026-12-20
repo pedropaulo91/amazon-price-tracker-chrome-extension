@@ -59,6 +59,7 @@ src/
   shared/       business rules, storage, price parser, formatting
   background/   service worker, price checks, notifications, icon badge
   popup/        user interface
+tests/          Vitest suite, mirroring src/
 ```
 
 See [AGENTS.md](AGENTS.md) (in Portuguese) for a detailed description of the modules and conventions.

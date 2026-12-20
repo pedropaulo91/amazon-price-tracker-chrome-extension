@@ -3,3 +3,6 @@
 
 # Dependências de desenvolvimento
 node_modules/
+
+# Relatório de cobertura dos testes
+coverage/

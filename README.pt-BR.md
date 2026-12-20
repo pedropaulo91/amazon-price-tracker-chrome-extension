@@ -57,6 +57,7 @@ src/
   shared/       regras de negócio, armazenamento, leitor de preço, formatação
   background/   service worker, verificação de preços, notificações, contador no ícone
   popup/        interface do usuário
+tests/          testes do Vitest, na mesma estrutura de src/
 ```
 
 Veja o [AGENTS.md](AGENTS.md) para uma descrição detalhada dos módulos e convenções.

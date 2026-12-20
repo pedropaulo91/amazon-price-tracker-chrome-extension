@@ -16,7 +16,7 @@ Extensão de navegador (Chrome/Edge, Manifest V3) que monitora preços de produt
 - **Sem servidor.** Todos os dados ficam em `chrome.storage.local`. Não adicionar backend, conta de usuário nem serviços externos.
 - **Sem preço-alvo.** O limite de R$ 1,00 (`MIN_SIGNIFICANT_CHANGE_BRL` em `shared/product.js`) vale para tudo: a notificação ocorre em qualquer queda de pelo menos R$ 1,00 em relação à última verificação; a seta de variação e o destaque no popup aparecem quando o preço está pelo menos R$ 1,00 abaixo do cadastro. Variações menores atualizam o preço exibido, mas não geram aviso. Como R$ 1,00 pode ser uma fração mínima de um produto caro, `formatPercent` usa duas casas decimais abaixo de 1% para nunca exibir "0%".
 - **Somente Amazon.com.br** (`www.amazon.com.br`).
-- **Sem build e sem dependências em tempo de execução.** JavaScript puro em módulos ES, carregado direto pelo navegador. O `package.json` existe só para ferramentas de desenvolvimento (ESLint, Prettier, Husky e lint-staged): usar apenas `devDependencies` e nunca importar pacotes em `src/`.
+- **Sem build e sem dependências em tempo de execução.** JavaScript puro em módulos ES, carregado direto pelo navegador. O `package.json` existe só para ferramentas de desenvolvimento (ESLint, Prettier, Vitest, Husky e lint-staged): usar apenas `devDependencies` e nunca importar pacotes em `src/`.
 - Interface, comentários e mensagens em **português do Brasil**; identificadores de código em inglês. O README tem versões em inglês e em português.
 
 ## Estrutura
@@ -27,10 +27,12 @@ README.md                 apresentação do projeto em inglês
 README.pt-BR.md           versão em português (manter em sincronia com README.md)
 package.json              ferramentas de desenvolvimento (não faz parte da extensão)
 eslint.config.js          regras do ESLint, incluindo as convenções do projeto
+vitest.config.js          configuração dos testes e limites de cobertura
 .prettierrc.json          estilo de formatação
 .lintstagedrc.json        tarefas executadas nos arquivos do commit
 .husky/pre-commit         hook que executa o lint-staged
 .github/workflows/linting.yml  CI: ESLint e Prettier em cada pull request
+.github/workflows/tests.yml    CI: testes com cobertura em cada pull request
 manifest.json
 icons/                    ícones da extensão (16, 32, 48, 128 px)
 src/
@@ -51,6 +53,11 @@ src/
     popup.js              controlador da tela
     active-tab.js         lê o produto da aba ativa
     product-item.js       monta cada item da lista
+tests/                    testes do Vitest, na mesma estrutura de src/
+  helpers/
+    setup.js              instala um `chrome` novo antes de cada teste
+    fake-chrome.js        versão em memória das APIs chrome.* usadas pela extensão
+    fixtures.js           produtos e páginas de exemplo
 ```
 
 ## Como funciona
@@ -95,10 +102,11 @@ Os produtos ficam na chave `products`, indexados por ASIN. Mudanças nesse forma
 - **Carregar:** `chrome://extensions` → ativar **Modo do desenvolvedor** → **Carregar sem compactação** → selecionar a pasta do projeto. Após alterar o código, clicar em recarregar na extensão.
 - **Lint:** `npm install` (uma vez) e `npm run lint` após cada alteração; `npm run lint:fix` corrige o que for automático. Além de erros comuns, o ESLint impede `chrome.storage` fora de `storage.js`, `chrome.*` e DOM nos demais módulos de `src/shared/` e DOM em `src/background/`.
 - **Formatação:** `npm run format` formata o projeto com o Prettier; `npm run format:check` só verifica. O Prettier cuida do estilo e o ESLint, de erros e convenções: não adicionar regras de formatação ao ESLint.
-- **Pre-commit:** o Husky (instalado pelo `npm install`) executa o lint-staged, que roda `eslint --fix` e `prettier --write` só nos arquivos preparados para o commit. Correções automáticas entram no commit; erros que não podem ser corrigidos o bloqueiam. Requer Node 22.22.1 ou superior. Não usar `--no-verify`.
-- **CI:** o GitHub Actions roda `npm run lint` e `npm run format:check` em cada pull request (Node 22).
+- **Pre-commit:** o Husky (instalado pelo `npm install`) executa o lint-staged, que roda `eslint --fix` e `prettier --write` só nos arquivos preparados para o commit. Correções automáticas entram no commit; erros que não podem ser corrigidos o bloqueiam. Requer Node 22.22.2 ou superior. Não usar `--no-verify`.
+- **Testes:** `npm test` roda tudo uma vez, `npm run test:watch` reexecuta a cada alteração e `npm run test:coverage` mede a cobertura (relatório em `coverage/index.html`) e falha abaixo de 95%. Mudanças de comportamento em `src/` devem vir com teste. Testes do popup começam com `// @vitest-environment jsdom`; ao usar uma API `chrome.*` nova, adicioná-la a `fake-chrome.js`. No Windows, se aparecer "Vitest failed to find the runner", o terminal está na pasta com a letra da unidade em minúscula (`c:`); entrar de novo com `cd "C:\..."`.
+- **CI:** o GitHub Actions roda `npm run lint`, `npm run format:check` e `npm run test:coverage` em cada pull request (Node 22).
 - **Lógica pura:** os módulos de `src/shared/` que não usam `chrome.*` (`price-parser.js`, `amazon.js`, `product.js`, `format.js`) podem ser importados e exercitados direto no Node.
-- Não há suíte de testes automatizados no repositório. Popup, alarmes e notificações só podem ser validados manualmente no navegador.
+- **No navegador:** os testes usam um `chrome` falso e páginas mínimas. A aparência do popup, os alarmes e notificações reais e a leitura do HTML atual da Amazon ainda precisam ser validados manualmente.
 
 ## Limitações conhecidas
 
