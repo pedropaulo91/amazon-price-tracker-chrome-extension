@@ -7,7 +7,7 @@ const extensionGlobals = { chrome: 'readonly' };
 // Cada ambiente declara só as variáveis globais que existem nele; usar qualquer outra
 // (ex.: `document` no service worker, `chrome` em um módulo puro) viola `no-undef`.
 export default defineConfig([
-  globalIgnores(['.claude/']),
+  globalIgnores(['.claude/', 'coverage/']),
   {
     files: ['**/*.js'],
     extends: [js.configs.recommended],
@@ -48,5 +48,10 @@ export default defineConfig([
     name: 'popup',
     files: ['src/popup/**/*.js'],
     languageOptions: { globals: { ...globals.browser, ...extensionGlobals } },
+  },
+  {
+    name: 'testes: rodam no Node, com jsdom e um chrome falso',
+    files: ['tests/**/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser, ...extensionGlobals } },
   },
 ]);
