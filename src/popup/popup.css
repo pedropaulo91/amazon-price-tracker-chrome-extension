@@ -246,7 +246,9 @@ li img {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   overflow: hidden;
+  min-height: 2lh; /* títulos de uma linha reservam a segunda, para que todos os cartões tenham a mesma altura */
 }
 
 .title:hover {
@@ -260,9 +262,9 @@ li img {
 
 .price {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
+  gap: 8px;
+  white-space: nowrap;
   margin: 4px 0 2px;
   font-size: 17px;
   font-weight: 700;
@@ -272,12 +274,16 @@ li img {
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
+  min-width: 0; /* em preços longos, só o preço riscado encolhe, sem quebrar a linha */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .change {
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 12px;
+  flex: none;
 }
 
 .change.down {
@@ -295,9 +301,34 @@ li img {
   font-size: 11px;
 }
 
+/* As linhas de detalhes nunca quebram: o excesso vira "…", e o texto completo fica no title. */
+.single-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .interval {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 4px;
+  white-space: nowrap;
+}
+
+.interval select {
+  flex: none;
+}
+
+.last-check {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-warning {
+  color: var(--up);
+  font-weight: 600;
 }
 
 .interval select {
