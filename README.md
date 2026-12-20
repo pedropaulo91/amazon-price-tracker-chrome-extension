@@ -10,7 +10,7 @@ The extension targets Brazilian shoppers, so its interface is in Portuguese.
 
 - Track any number of Amazon.com.br products from the extension popup.
 - Get a browser notification when a price drops by at least R$ 1.00 since the previous check.
-- See products that are R$ 1.00 or more below the price you added them at highlighted at the top of the list, with the original price, current price and percentage. Products with the biggest percentage discounts come first.
+- See products that are R$ 1.00 or more below the price you added them at highlighted in their own column, on the left of the popup, with the original price, current price and percentage. Products with the biggest percentage discounts come first.
 - See on the extension icon how many products currently have a price drop.
 - Choose a check interval per product: 15, 30, 45 or 60 minutes.
 - Compare the current price with the price when you started tracking and the lowest price seen.

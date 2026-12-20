@@ -7,8 +7,8 @@ Extensão de navegador (Chrome/Edge, Manifest V3) que monitora preços de produt
 - O usuário abre a página de um produto na Amazon.com.br e clica em **Monitorar este produto** no popup.
 - Em segundo plano, a extensão busca periodicamente a página de cada produto e lê o preço do HTML.
 - Se o preço cair pelo menos R$ 1,00 em relação à verificação anterior, dispara uma notificação do navegador.
-- Enquanto o preço estiver pelo menos R$ 1,00 abaixo do preço do cadastro, o produto aparece em destaque no topo do popup (fundo verde e aviso de queda).
-- O ícone da extensão mostra um contador com a quantidade de produtos que estão com aviso de queda.
+- Enquanto o preço estiver pelo menos R$ 1,00 abaixo do preço do cadastro, o produto aparece em destaque na coluna esquerda do popup, **Com desconto** (fundo verde, preço do cadastro riscado e etiqueta com o percentual de queda); os demais ficam na coluna direita, **Sem desconto**.
+- O ícone da extensão mostra um contador com a quantidade de produtos em queda.
 - Cada produto tem seu próprio intervalo de verificação: 15, 30, 45 ou 60 minutos (padrão: 60).
 
 ## Decisões de escopo
@@ -17,6 +17,7 @@ Extensão de navegador (Chrome/Edge, Manifest V3) que monitora preços de produt
 - **Sem preço-alvo.** O limite de R$ 1,00 (`MIN_SIGNIFICANT_CHANGE_BRL` em `shared/product.js`) vale para tudo: a notificação ocorre em qualquer queda de pelo menos R$ 1,00 em relação à última verificação; a seta de variação e o destaque no popup aparecem quando o preço está pelo menos R$ 1,00 abaixo do cadastro. Variações menores atualizam o preço exibido, mas não geram aviso. Como R$ 1,00 pode ser uma fração mínima de um produto caro, `formatPercent` usa duas casas decimais abaixo de 1% para nunca exibir "0%".
 - **Somente Amazon.com.br** (`www.amazon.com.br`).
 - **Sem build e sem dependências em tempo de execução.** JavaScript puro em módulos ES, carregado direto pelo navegador. O `package.json` existe só para ferramentas de desenvolvimento (ESLint, Prettier, Vitest, Husky e lint-staged): usar apenas `devDependencies` e nunca importar pacotes em `src/`.
+- **Visual próprio, inspirado no Material Design.** Todo o estilo fica em `popup.css`, com as cores em variáveis no `:root` para os temas claro e escuro. Não usar bibliotecas de CSS (ex.: Materialize).
 - Interface, comentários e mensagens em **português do Brasil**; identificadores de código em inglês. O README tem versões em inglês e em português.
 
 ## Estrutura
@@ -67,7 +68,7 @@ tests/                    testes do Vitest, na mesma estrutura de src/
 3. **Verificação** (`background/price-checker.js`): a cada disparo, consulta apenas os produtos com intervalo vencido (`isDueForCheck`), com 3 s de espera entre requisições. O botão **Verificar agora** consulta todos.
 4. **Registro** (`shared/product.js`): `recordCheckResult` atualiza o produto e retorna `{ from, to }` quando houve queda desde a verificação anterior.
 5. **Notificação** (`background/notifier.js`): cria a notificação; o clique abre a página do produto.
-6. **Aviso no popup** (`popup/product-item.js`): enquanto `hasPriceDrop` for verdadeiro, o item aparece no topo da lista com fundo verde e um aviso de queda em relação ao cadastro. Os itens em queda são ordenados do maior para o menor desconto percentual (`discountSinceAdded`); os demais, do cadastro mais recente ao mais antigo. O destaque não é gravado: é calculado a partir de `initialPrice` e `lastPrice`, e não pode ser dispensado, para que seta verde, destaque e contador sempre coincidam.
+6. **Aviso no popup** (`popup/product-item.js`): enquanto `hasPriceDrop` for verdadeiro, o item aparece na coluna **Com desconto**, à esquerda, com fundo verde, o preço do cadastro riscado e uma etiqueta com o percentual de queda; os demais ficam na coluna **Sem desconto**. Uma coluna sem produtos fica oculta (`renderColumn` em `popup.js`), e o popup volta à largura de uma coluna. Os itens em queda são ordenados do maior para o menor desconto percentual (`discountSinceAdded`); os demais, do cadastro mais recente ao mais antigo. O destaque não é gravado: é calculado a partir de `initialPrice` e `lastPrice`, e não pode ser dispensado, para que seta verde, destaque e contador sempre coincidam.
 7. **Contador no ícone** (`background/badge.js`): mostra quantos produtos têm `hasPriceDrop`. Não há contador gravado: `refreshDropBadge` recalcula o número a partir dos produtos ao iniciar o navegador e a cada mudança no armazenamento.
 
 ### Formato de um produto armazenado
