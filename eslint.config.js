@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import vitest from '@vitest/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 
@@ -53,5 +54,14 @@ export default defineConfig([
     name: 'testes: rodam no Node, com jsdom e um chrome falso',
     files: ['tests/**/*.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser, ...extensionGlobals } },
+  },
+  {
+    name: 'testes: regras do Vitest',
+    files: ['tests/**/*.test.js'],
+    plugins: { vitest },
+    rules: {
+      ...vitest.configs.recommended.rules,
+      'vitest/no-focused-tests': 'error', // impede que um `.only` esquecido entre no commit
+    },
   },
 ]);
