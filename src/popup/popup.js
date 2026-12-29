@@ -33,6 +33,7 @@ const view = {
     list: document.getElementById('other-list'),
     noResults: document.getElementById('other-no-results'),
   },
+  searchBar: document.getElementById('search-bar'),
   search: document.getElementById('search'),
   columns: document.getElementById('columns'),
   emptyMessage: document.getElementById('empty-message'),
@@ -67,7 +68,7 @@ function renderProductList() {
 
   renderColumn(view.dropColumn, withDrop(products), withDrop(matching));
   renderColumn(view.otherColumn, withoutDrop(products), withoutDrop(matching));
-  view.search.hidden = products.length === 0;
+  view.searchBar.hidden = products.length === 0;
   view.emptyMessage.hidden = products.length > 0;
   view.summary.textContent = products.length > 0 ? `${products.length} produto(s) monitorado(s)` : '';
 }
