@@ -18,14 +18,25 @@
       <p id="track-error" class="hint" hidden></p>
     </section>
 
-    <main class="columns">
+    <input
+      id="search"
+      type="search"
+      placeholder="Pesquisar"
+      aria-label="Pesquisar produtos pelo nome"
+      autocomplete="off"
+      hidden
+    />
+
+    <main id="columns" class="columns">
       <section id="drop-column" class="column" aria-labelledby="drop-heading" hidden>
         <h2 id="drop-heading">Com desconto <span id="drop-count" class="count"></span></h2>
         <ul id="drop-list"></ul>
+        <p id="drop-no-results" class="hint" hidden>Nenhum resultado</p>
       </section>
       <section id="other-column" class="column" aria-labelledby="other-heading" hidden>
         <h2 id="other-heading">Sem desconto <span id="other-count" class="count"></span></h2>
         <ul id="other-list"></ul>
+        <p id="other-no-results" class="hint" hidden>Nenhum resultado</p>
       </section>
     </main>
     <p id="empty-message" class="hint" hidden>

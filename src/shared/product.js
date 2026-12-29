@@ -72,6 +72,22 @@ export function discountSinceAdded(product) {
   return hasPriceDrop(product) ? 1 - product.lastPrice / product.initialPrice : 0;
 }
 
+/** O título contém todos os termos da pesquisa, sem diferenciar maiúsculas nem acentos? Pesquisa vazia aceita tudo. */
+export function matchesSearch(product, query) {
+  const title = normalizeForSearch(product.title ?? '');
+  return normalizeForSearch(query)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((term) => title.includes(term));
+}
+
+function normalizeForSearch(text) {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase('pt-BR');
+}
+
 function recordPrice(product, price, now) {
   const previousPrice = product.lastPrice;
   product.lastPrice = price;

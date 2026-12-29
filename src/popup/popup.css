@@ -160,6 +160,34 @@ button.primary:disabled {
   margin: 8px 0 0;
 }
 
+/* Pesquisa */
+
+#search {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  box-shadow: var(--shadow);
+}
+
+#search[hidden] {
+  display: none;
+}
+
+#search::placeholder {
+  color: var(--muted);
+}
+
+.column .hint {
+  margin-top: 4px;
+  padding-inline: 4px;
+}
+
 /* Colunas: cada uma, quando visível, ocupa uma fração igual; sozinha, usa toda a largura. */
 
 .columns {

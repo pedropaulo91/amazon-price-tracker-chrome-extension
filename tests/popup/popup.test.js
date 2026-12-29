@@ -30,6 +30,7 @@ describe('lista de produtos', () => {
     expect(byId('other-column').hidden).toBe(true);
     expect(byId('check-now').disabled).toBe(true);
     expect(byId('current-product').hidden).toBe(true);
+    expect(byId('search').hidden).toBe(true);
   });
 
   it('separa em colunas: com desconto, pelo maior; sem desconto, pelo cadastro mais recente', async () => {
@@ -57,6 +58,69 @@ describe('lista de produtos', () => {
     await saveProduct(buildProduct({ lastPrice: 90 }));
     await vi.waitFor(() => expect(titlesIn('drop-list')).toEqual(['Fone']));
     expect(byId('other-column').hidden).toBe(true);
+  });
+});
+
+describe('pesquisa', () => {
+  function search(text) {
+    byId('search').value = text;
+    byId('search').dispatchEvent(new Event('input'));
+  }
+
+  beforeEach(async () => {
+    await saveProduct(buildProduct({ asin: 'A', title: 'Fone Bluetooth', addedAt: 1 }));
+    await saveProduct(buildProduct({ asin: 'B', title: 'Teclado Mecânico', addedAt: 2 }));
+    await saveProduct(buildProduct({ asin: 'C', title: 'Mouse sem fio', addedAt: 3, lastPrice: 90 }));
+  });
+
+  it('filtra as colunas e mantém visível a coluna sem resultados', async () => {
+    await openPopup();
+    expect(byId('search').hidden).toBe(false);
+
+    search('mecanico');
+    expect(titlesIn('other-list')).toEqual(['Teclado Mecânico']);
+    expect(titlesIn('drop-list')).toEqual([]);
+    expect(byId('drop-column').hidden).toBe(false);
+    expect(byId('drop-no-results').hidden).toBe(false);
+    expect(byId('other-no-results').hidden).toBe(true);
+    expect(byId('drop-count').textContent).toBe('0');
+    expect(byId('other-count').textContent).toBe('1');
+  });
+
+  it('restaura a lista ao limpar o campo', async () => {
+    await openPopup();
+    search('fone');
+    search('');
+    expect(titlesIn('other-list')).toEqual(['Teclado Mecânico', 'Fone Bluetooth']);
+    expect(titlesIn('drop-list')).toEqual(['Mouse sem fio']);
+    expect(byId('drop-no-results').hidden).toBe(true);
+  });
+
+  it('mantém a altura das colunas enquanto há texto e a libera ao limpar o campo', async () => {
+    await openPopup();
+    const columns = byId('columns');
+    // O jsdom não calcula layout: simula a altura que a área das colunas tinha antes da pesquisa.
+    Object.defineProperty(columns, 'offsetHeight', { configurable: true, get: () => 320 });
+
+    search('fone');
+    expect(columns.style.minHeight).toBe('320px');
+
+    Object.defineProperty(columns, 'offsetHeight', { configurable: true, get: () => 90 });
+    search('fone bluetooth');
+    expect(columns.style.minHeight).toBe('320px');
+
+    search('  ');
+    expect(columns.style.minHeight).toBe('');
+  });
+
+  it('continua aplicada quando o armazenamento muda', async () => {
+    await openPopup();
+    search('fio');
+    await saveProduct(buildProduct({ asin: 'D', title: 'Carregador sem fio', addedAt: 4 }));
+    await saveProduct(buildProduct({ asin: 'E', title: 'Monitor', addedAt: 5 }));
+    await vi.waitFor(() => expect(byId('summary').textContent).toBe('5 produto(s) monitorado(s)'));
+    expect(titlesIn('other-list')).toEqual(['Carregador sem fio']);
+    expect(titlesIn('drop-list')).toEqual(['Mouse sem fio']);
   });
 });
 

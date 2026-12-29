@@ -7,6 +7,7 @@ import {
   discountSinceAdded,
   hasPriceDrop,
   isDueForCheck,
+  matchesSearch,
   recordCheckResult,
 } from '../../src/shared/product.js';
 import { ASIN, buildProduct } from '../helpers/fixtures.js';
@@ -151,5 +152,32 @@ describe('variação em relação ao cadastro', () => {
     expect(changeSinceAdded(product)).toBeNull();
     expect(hasPriceDrop(product)).toBe(false);
     expect(discountSinceAdded(product)).toBe(0);
+  });
+});
+
+describe('matchesSearch', () => {
+  const product = buildProduct({ title: 'Fone de Ouvido Bluetooth Sem Fio Áudio' });
+
+  it.each(['', '   '])('aceita qualquer produto quando a pesquisa está vazia (%j)', (query) => {
+    expect(matchesSearch(product, query)).toBe(true);
+  });
+
+  it('não diferencia maiúsculas', () => {
+    expect(matchesSearch(product, 'BLUETOOTH')).toBe(true);
+  });
+
+  it('ignora acentos no título e na pesquisa', () => {
+    expect(matchesSearch(product, 'audio')).toBe(true);
+    expect(matchesSearch(buildProduct({ title: 'Fone' }), 'fône')).toBe(true);
+  });
+
+  it('exige todos os termos, em qualquer ordem', () => {
+    expect(matchesSearch(product, 'bluetooth  fone')).toBe(true);
+    expect(matchesSearch(product, 'fone teclado')).toBe(false);
+  });
+
+  it('não encontra nada em produto sem título', () => {
+    expect(matchesSearch(buildProduct({ title: undefined }), 'fone')).toBe(false);
+    expect(matchesSearch(buildProduct({ title: undefined }), '')).toBe(true);
   });
 });
