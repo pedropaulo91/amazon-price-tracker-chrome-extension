@@ -8,6 +8,7 @@ Extensão de navegador (Chrome/Edge, Manifest V3) que monitora preços de produt
 - Em segundo plano, a extensão busca periodicamente a página de cada produto e lê o preço do HTML.
 - Se o preço cair pelo menos R$ 1,00 em relação à verificação anterior, dispara uma notificação do navegador.
 - Enquanto o preço estiver pelo menos R$ 1,00 abaixo do preço do cadastro, o produto aparece em destaque na coluna esquerda do popup, **Com desconto** (fundo verde, preço do cadastro riscado e etiqueta com o percentual de queda); os demais ficam na coluna direita, **Sem desconto**.
+- Um campo de pesquisa filtra os produtos exibidos pelo título, enquanto se digita.
 - O ícone da extensão mostra um contador com a quantidade de produtos em queda.
 - Cada produto tem seu próprio intervalo de verificação: 15, 30, 45 ou 60 minutos (padrão: 60).
 
@@ -69,7 +70,8 @@ tests/                    testes do Vitest, na mesma estrutura de src/
 4. **Registro** (`shared/product.js`): `recordCheckResult` atualiza o produto e retorna `{ from, to }` quando houve queda desde a verificação anterior.
 5. **Notificação** (`background/notifier.js`): cria a notificação; o clique abre a página do produto.
 6. **Aviso no popup** (`popup/product-item.js`): enquanto `hasPriceDrop` for verdadeiro, o item aparece na coluna **Com desconto**, à esquerda, com fundo verde, o preço do cadastro riscado e uma etiqueta com o percentual de queda; os demais ficam na coluna **Sem desconto**. Uma coluna sem produtos fica oculta (`renderColumn` em `popup.js`), e o popup volta à largura de uma coluna. Os itens em queda são ordenados do maior para o menor desconto percentual (`discountSinceAdded`); os demais, do cadastro mais recente ao mais antigo. O destaque não é gravado: é calculado a partir de `initialPrice` e `lastPrice`, e não pode ser dispensado, para que seta verde, destaque e contador sempre coincidam.
-7. **Contador no ícone** (`background/badge.js`): mostra quantos produtos têm `hasPriceDrop`. Não há contador gravado: `refreshDropBadge` recalcula o número a partir dos produtos ao iniciar o navegador e a cada mudança no armazenamento.
+7. **Pesquisa** (`popup.js` e `matchesSearch` em `shared/product.js`): o campo de pesquisa, visível quando há produtos, filtra as colunas pelo título; o título precisa conter todos os termos, sem diferenciar maiúsculas nem acentos. A pesquisa não é gravada. A visibilidade das colunas continua decidida pelos produtos sem filtro, para que a largura do popup não mude enquanto se digita; pelo mesmo motivo, enquanto houver texto no campo, a área das colunas recebe como altura mínima a que tinha antes da pesquisa (`onSearchInput` em `popup.js`), liberada ao limpar o campo; uma coluna sem resultados mostra "Nenhum resultado", e os contadores das colunas refletem o filtro; o rodapé continua mostrando o total de produtos monitorados.
+8. **Contador no ícone** (`background/badge.js`): mostra quantos produtos têm `hasPriceDrop`. Não há contador gravado: `refreshDropBadge` recalcula o número a partir dos produtos ao iniciar o navegador e a cada mudança no armazenamento.
 
 ### Formato de um produto armazenado
 
