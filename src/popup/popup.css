@@ -402,6 +402,63 @@ footer {
   text-align: right;
 }
 
+/* Confirmação de remoção */
+
+#remove-dialog {
+  width: min(360px, calc(100% - 24px));
+  padding: 20px;
+  border: none;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow-raised);
+}
+
+/* Sem isto, rolar sobre o fundo ou dentro da janela rolaria as colunas atrás dela. */
+#remove-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+#remove-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+#remove-dialog h1 {
+  margin: 0 0 8px;
+}
+
+#remove-dialog-product {
+  margin: 0;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dialog-actions button:hover {
+  background: var(--border);
+}
+
+.dialog-actions button.danger {
+  background: var(--up-tint);
+  color: var(--up);
+}
+
+.dialog-actions button.danger:hover {
+  box-shadow: var(--shadow);
+}
+
 footer:empty {
   display: none;
 }

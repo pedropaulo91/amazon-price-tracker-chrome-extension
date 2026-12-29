@@ -51,6 +51,15 @@
 
     <footer id="summary" class="hint"></footer>
 
+    <dialog id="remove-dialog" aria-labelledby="remove-dialog-title" closedby="any">
+      <h1 id="remove-dialog-title">Parar de monitorar?</h1>
+      <p id="remove-dialog-product"></p>
+      <form method="dialog" class="dialog-actions">
+        <button value="cancel" autofocus>Cancelar</button>
+        <button value="confirm" class="danger">Parar de monitorar</button>
+      </form>
+    </dialog>
+
     <script type="module" src="popup.js"></script>
   </body>
 </html>

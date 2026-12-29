@@ -8,6 +8,7 @@ Extensão de navegador (Chrome/Edge, Manifest V3) que monitora preços de produt
 - Em segundo plano, a extensão busca periodicamente a página de cada produto e lê o preço do HTML.
 - Se o preço cair pelo menos R$ 1,00 em relação à verificação anterior, dispara uma notificação do navegador.
 - Enquanto o preço estiver pelo menos R$ 1,00 abaixo do preço do cadastro, o produto aparece em destaque na coluna esquerda do popup, **Com desconto** (fundo verde, preço do cadastro riscado e etiqueta com o percentual de queda); os demais ficam na coluna direita, **Sem desconto**.
+- Ao clicar no **×** de um produto, uma janela pede confirmação antes de parar de monitorá-lo.
 - Um campo de pesquisa filtra os produtos exibidos pelo título, enquanto se digita.
 - O ícone da extensão mostra um contador com a quantidade de produtos em queda.
 - Cada produto tem seu próprio intervalo de verificação: 15, 30, 45 ou 60 minutos (padrão: 60).
@@ -55,10 +56,12 @@ src/
     popup.js              controlador da tela
     active-tab.js         lê o produto da aba ativa
     product-item.js       monta cada item da lista
+    confirm-dialog.js     janela de confirmação antes de remover um produto
 tests/                    testes do Vitest, na mesma estrutura de src/
   helpers/
     setup.js              instala um `chrome` novo antes de cada teste
     fake-chrome.js        versão em memória das APIs chrome.* usadas pela extensão
+    dialog.js             <dialog> mínimo para o jsdom, que não o implementa
     fixtures.js           produtos e páginas de exemplo
 ```
 
@@ -106,7 +109,7 @@ Os produtos ficam na chave `products`, indexados por ASIN. Mudanças nesse forma
 - **Lint:** `npm install` (uma vez) e `npm run lint` após cada alteração; `npm run lint:fix` corrige o que for automático. Além de erros comuns, o ESLint impede `chrome.storage` fora de `storage.js`, `chrome.*` e DOM nos demais módulos de `src/shared/` e DOM em `src/background/`. Nos arquivos `tests/**/*.test.js`, aplica as regras recomendadas do `@vitest/eslint-plugin` e proíbe `.only`.
 - **Formatação:** `npm run format` formata o projeto com o Prettier; `npm run format:check` só verifica. O Prettier cuida do estilo e o ESLint, de erros e convenções: não adicionar regras de formatação ao ESLint.
 - **Pre-commit:** o Husky (instalado pelo `npm install`) executa o lint-staged, que roda `eslint --fix` e `prettier --write` só nos arquivos preparados para o commit. Correções automáticas entram no commit; erros que não podem ser corrigidos o bloqueiam. Requer Node 22.22.2 ou superior. Não usar `--no-verify`.
-- **Testes:** `npm test` roda tudo uma vez, `npm run test:watch` reexecuta a cada alteração e `npm run test:coverage` mede a cobertura (relatório em `coverage/index.html`) e falha abaixo de 95%. Mudanças de comportamento em `src/` devem vir com teste. Testes do popup começam com `// @vitest-environment jsdom`; ao usar uma API `chrome.*` nova, adicioná-la a `fake-chrome.js`. No Windows, se aparecer "Vitest failed to find the runner", o terminal está na pasta com a letra da unidade em minúscula (`c:`); entrar de novo com `cd "C:\..."`.
+- **Testes:** `npm test` roda tudo uma vez, `npm run test:watch` reexecuta a cada alteração e `npm run test:coverage` mede a cobertura (relatório em `coverage/index.html`) e falha abaixo de 95%. Mudanças de comportamento em `src/` devem vir com teste. Testes do popup começam com `// @vitest-environment jsdom`; ao usar uma API `chrome.*` nova, adicioná-la a `fake-chrome.js`. O jsdom não implementa `<dialog>`; `helpers/dialog.js` reproduz o que o popup usa (`showModal`, `close`, `returnValue` e `<form method="dialog">`) e precisa acompanhar novos usos. No Windows, se aparecer "Vitest failed to find the runner", o terminal está na pasta com a letra da unidade em minúscula (`c:`); entrar de novo com `cd "C:\..."`.
 - **CI:** o GitHub Actions roda `npm run lint`, `npm run format:check` e `npm run test:coverage` em cada pull request (Node 22).
 - **Lógica pura:** os módulos de `src/shared/` que não usam `chrome.*` (`price-parser.js`, `amazon.js`, `product.js`, `format.js`) podem ser importados e exercitados direto no Node.
 - **No navegador:** os testes usam um `chrome` falso e páginas mínimas. A aparência do popup, os alarmes e notificações reais e a leitura do HTML atual da Amazon ainda precisam ser validados manualmente.

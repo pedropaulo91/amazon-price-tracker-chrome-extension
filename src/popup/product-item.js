@@ -5,6 +5,7 @@ import { productUrl } from '../shared/amazon.js';
 import { formatBRL, formatInterval, formatPercent, timeAgo } from '../shared/format.js';
 import { changeSinceAdded, checkIntervalOf, hasPriceDrop } from '../shared/product.js';
 import { removeProduct, updateProduct } from '../shared/storage.js';
+import { confirmRemoval } from './confirm-dialog.js';
 
 const FALLBACK_IMAGE = chrome.runtime.getURL('icons/icon48.png');
 
@@ -121,7 +122,9 @@ function createRemoveButton(product) {
     title: 'Parar de monitorar',
     ariaLabel: `Parar de monitorar ${product.title}`,
   });
-  button.addEventListener('click', () => removeProduct(product.asin));
+  button.addEventListener('click', async () => {
+    if (await confirmRemoval(product.title)) await removeProduct(product.asin);
+  });
   return button;
 }
 

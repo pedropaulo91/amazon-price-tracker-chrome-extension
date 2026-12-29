@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
+import { confirmRemoval } from '../../src/popup/confirm-dialog.js';
 import { createProductItem } from '../../src/popup/product-item.js';
 import { getProducts, saveProduct } from '../../src/shared/storage.js';
 import { ASIN, buildProduct } from '../helpers/fixtures.js';
+
+vi.mock('../../src/popup/confirm-dialog.js', () => ({ confirmRemoval: vi.fn() }));
 
 const render = (overrides) => createProductItem(buildProduct(overrides));
 const textOf = (item, selector) => item.querySelector(selector)?.textContent.replaceAll('\u00a0', ' ');
@@ -81,9 +84,19 @@ describe('createProductItem', () => {
     await vi.waitFor(async () => expect((await getProducts())[ASIN].interval).toBe(15));
   });
 
-  it('para de monitorar ao clicar em remover', async () => {
+  it('pede confirmação e para de monitorar quando o usuário confirma', async () => {
+    confirmRemoval.mockResolvedValue(true);
     await saveProduct(buildProduct());
     render().querySelector('.remove').click();
+    expect(confirmRemoval).toHaveBeenCalledWith('Fone');
     await vi.waitFor(async () => expect(await getProducts()).toEqual({}));
+  });
+
+  it('mantém o produto quando o usuário cancela a remoção', async () => {
+    confirmRemoval.mockResolvedValue(false);
+    await saveProduct(buildProduct());
+    render().querySelector('.remove').click();
+    await vi.waitFor(() => expect(confirmRemoval).toHaveBeenCalled());
+    expect(await getProducts()).toHaveProperty(ASIN);
   });
 });

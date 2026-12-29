@@ -124,6 +124,25 @@ describe('pesquisa', () => {
   });
 });
 
+describe('remover produto', () => {
+  beforeEach(() => saveProduct(buildProduct()));
+
+  it('só para de monitorar depois da confirmação', async () => {
+    await openPopup();
+    byId('other-list').querySelector('.remove').click();
+    expect(byId('remove-dialog').open).toBe(true);
+
+    byId('remove-dialog').querySelector('button[value="cancel"]').click();
+    await vi.waitFor(() => expect(byId('remove-dialog').open).toBe(false));
+    expect(await getProducts()).toHaveProperty(ASIN);
+
+    byId('other-list').querySelector('.remove').click();
+    byId('remove-dialog').querySelector('button[value="confirm"]').click();
+    await vi.waitFor(() => expect(titlesIn('other-list')).toEqual([]));
+    expect(await getProducts()).toEqual({});
+  });
+});
+
 describe('Monitorar este produto', () => {
   beforeEach(() => showProductInActiveTab());
 
