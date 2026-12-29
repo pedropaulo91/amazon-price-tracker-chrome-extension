@@ -30,7 +30,7 @@ describe('lista de produtos', () => {
     expect(byId('other-column').hidden).toBe(true);
     expect(byId('check-now').disabled).toBe(true);
     expect(byId('current-product').hidden).toBe(true);
-    expect(byId('search').hidden).toBe(true);
+    expect(byId('search-bar').hidden).toBe(true);
   });
 
   it('separa em colunas: com desconto, pelo maior; sem desconto, pelo cadastro mais recente', async () => {
@@ -75,7 +75,7 @@ describe('pesquisa', () => {
 
   it('filtra as colunas e mantém visível a coluna sem resultados', async () => {
     await openPopup();
-    expect(byId('search').hidden).toBe(false);
+    expect(byId('search-bar').hidden).toBe(false);
 
     search('mecanico');
     expect(titlesIn('other-list')).toEqual(['Teclado Mecânico']);

@@ -162,21 +162,37 @@ button.primary:disabled {
 
 /* Pesquisa */
 
+/* A lupa fica sobre o campo, à esquerda, e continua visível com texto; os cliques passam por ela até o campo. */
+.search-bar {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.search-bar[hidden] {
+  display: none;
+}
+
+.search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  translate: 0 -50%;
+  fill: var(--muted);
+  pointer-events: none;
+}
+
 #search {
   display: block;
   width: 100%;
-  margin-bottom: 12px;
-  padding: 8px 14px;
+  padding: 8px 14px 8px 38px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
   color: var(--fg);
   font: inherit;
   box-shadow: var(--shadow);
-}
-
-#search[hidden] {
-  display: none;
 }
 
 #search::placeholder {
